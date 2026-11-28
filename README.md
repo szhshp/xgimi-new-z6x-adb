@@ -171,4 +171,4 @@ adb -s <投影仪IP>:5555 shell setprop sys.usb.config none
 
 完整排查过程见博客：<https://szhshp.org/post/xgimi-new-z6x-adb>
 
-那边记录了本文省略的细节：三种失败方案各自的判断依据、`ctl.restart zygote` 的连带损失、逐个验证的预装精简清单、验证阶段的原始输出，以及一份可复用的 10 步 checklist。
+那边记录了本文省略的细节：每种失败方案背后的判断依据、`ctl.restart zygote` 的连带损失、逐个验证的预装精简清单、验证阶段的原始输出，以及一份可复用的 10 步 checklist。
