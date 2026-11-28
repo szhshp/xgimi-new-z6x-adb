@@ -29,6 +29,42 @@ Xgimi/ironman/ironman:8.0.0/OPR5.170623.014/v12.15.214:user/dev-keys
 - 现成的「Z6X ADB 助手」APK 把固件指纹写死为 `v12.15.180`，214 直接拒绝写入
 - 本地终端受权限与环境限制，不适合执行长命令
 
+## 走过的弯路（都没成）
+
+**① 现成的「Z6X ADB 助手」APK**
+
+思路正确（改 `persist.sys.usb.config` + 拉起 adbd），但源码把指纹写死成 v12.15.180：
+
+```java
+private static final String VERIFIED_FINGERPRINT =
+  "Xgimi/ironman/ironman:8.0.0/OPR5.170623.014/v12.15.180:user/dev-keys";
+```
+
+214 上写操作一律拒绝：`仅允许本次已核实的 ironman / v12.15.180 / 完整 fingerprint 固件`。
+
+**② App Manager 终端执行脚本**
+
+```text
+sh: /sdcard/b.sh: Permission denied
+```
+
+应用 UID `10026` 不在 `1015(sdcard_rw)` 组，`/sdcard` 整体不可读；脚本属主是 root，改权限也改不动。GMUI 4.x 又把存储权限入口藏得很深，翻不到。
+
+**③ 用 `am start` 打开设置页授权限**
+
+```text
+SecurityException: Permission Denial: starting Intent ... not exported from uid 10026
+Permission Denial: startActivity asks to run as user -2 ... INTERACT_ACROSS_USERS_FULL
+```
+
+应用身份既越不过 Settings 的导出检查，也改不了 `am` 默认的 `user -2`。
+
+**④ SSHelper 做 SSH 通道**
+
+剪贴板服务 `8081` 起来了，日志 `8080` 被别的应用占着，但 **SSH 的 `2222` 始终是关的**——服务端在跑，dropbear 没起来。点「启用文件写入授权」还会直接退出。
+
+> 结论：这些路都依赖"应用自身能读文件 / 能开系统页面 / 能起守护进程"的假设，而这台机器三条全否。最后可行的只有 **把命令送到设备上执行**（远程 SSH），再让它去改属性。
+
 ## 最短路径
 
 **① 装 SimpleSSHD**（F-Droid `org.galexander.sshd`），打开后监听 `2222`
