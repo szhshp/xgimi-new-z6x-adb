@@ -5,6 +5,8 @@
 > **2026-11-29 实测可用 · 截止本文发布为最新方案**
 > 适配固件 `v12.15.214`（2026 年 11 月最新 OTA）· 不刷机 · 不 root · 不删应用
 
+> **完整排查过程与踩坑细节见博客：** <https://szhshp.org/post/xgimi-new-z6x-adb>
+
 
 ## 为什么值得开 ADB
 
@@ -160,4 +162,6 @@ adb -s <投影仪IP>:5555 shell setprop sys.usb.config none
 
 ---
 
-完整踩坑过程（三种失败方案、框架重启的连带损失、预装精简清单）见博客同文 `posts/tech/xgimi-new-z6x-adb.md`。
+完整排查过程见博客：<https://szhshp.org/post/xgimi-new-z6x-adb>
+
+那边记录了本文省略的细节：三种失败方案各自的判断依据、`ctl.restart zygote` 的连带损失、逐个验证的预装精简清单、验证阶段的原始输出，以及一份可复用的 10 步 checklist。
