@@ -6,6 +6,14 @@
 > 适配固件 `v12.15.214`（2026 年 11 月最新 OTA）· 不刷机 · 不 root · 不删应用
 
 
+## 为什么值得开 ADB
+
+- **拿回控制权**：不用等厂商给开关，直接拿到 shell 级操作能力
+- **去掉不需要的东西**：关闭 OTA、广告服务，批量禁用预装 app
+- **锁住当前版本**：防止自动升级把可用配置顶掉
+- **扩展用途**：装第三方应用、换桌面、自动化脚本、抓日志排障
+- **全程可逆**：不刷机、不 root，禁用的应用随时 `pm enable` 恢复
+
 ## 适用机型
 
 | 项目 | 值 |
@@ -126,6 +134,25 @@ adb -s <投影仪IP>:5555 shell setprop service.adb.tcp.port -1
 adb -s <投影仪IP>:5555 shell setprop persist.sys.usb.config none
 adb -s <投影仪IP>:5555 shell setprop sys.usb.config none
 ```
+
+## 开完 ADB 可以做什么
+
+✅ = 本文已在本机实测且未发现问题；⬜ = 命令通用，但未在本机验证。
+
+| 能力 | 状态 | 备注 |
+|---|---|---|
+| 获取 shell（`uid=2000(shell)`） | ✅ | 本文全部操作的前提 |
+| 关闭系统 OTA | ✅ | `com.xgimi.upgrade`，并 `pm clear` 清掉已下载的更新 |
+| 禁用广告服务 | ✅ | `com.xgimi.adservice` |
+| 批量精简预装 app | ✅ | 已禁 11 个：百度 OASES、京东 SDK、数据上报、夸克、银河奇异果、豆瓣 FM、K歌 SDK、橙子视频、未来电视等 |
+| 卸载第三方辅助 app | ✅ | SSHelper / App Manager / Termux（SimpleSSHD 保留） |
+| 重启后 ADB 自恢复 | ✅ | 实测约 28 秒自动回到 `device`，无需重新授权 |
+| 安装 / 卸载 APK | ⬜ | `adb install` / `adb uninstall`，风险低 |
+| 截图 / 录屏 | ⬜ | `screencap` / `screenrecord` |
+| 命令模拟遥控器 | ⬜ | `input keyevent` / `input text` |
+| 文件传输 | ⬜ | `adb push` / `adb pull` |
+| 抓日志排障 | ⬜ | `logcat -d` / `dumpsys` |
+| 替换桌面 / 调整 DPI | ⬜ | 风险中等，需逐个验证与语音键、默认桌面的兼容性 |
 
 ## 安全边界
 
