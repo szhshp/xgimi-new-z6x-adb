@@ -26,6 +26,7 @@
 | 系统版本 | **v12.15.214**（2026-11 升级，本文实测版本） |
 | Android | 8.0.0 / API 26 |
 | SELinux | Permissive（固件原生状态，未修改） |
+| `ro.adb.secure` | 1（因此需要重启一次框架完成密钥授权） |
 | 结果 | `adb shell` → `uid=2000(shell)` |
 
 系统指纹：
@@ -95,9 +96,15 @@ getprop init.svc.adbd        # running
 
 **④ 电脑连接；若 unauthorized，回 SSH 重启一次框架**
 
+电脑上：
+
 ```bash
 adb connect <投影仪IP>:5555
-# unauthorized →
+```
+
+若显示 `unauthorized`，回到投影仪的 SSH 会话里执行（不是在电脑上）：
+
+```sh
 setprop ctl.restart zygote
 ```
 
