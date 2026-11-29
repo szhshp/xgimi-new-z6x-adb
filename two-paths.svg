@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="480" viewBox="0 0 900 480" font-family="-apple-system,BlinkMacSystemFont,'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Segoe UI',Helvetica,Arial,sans-serif" role="img" aria-label="两条路径：按 ro.adb.secure 分叉">
+  <rect width="900" height="480" rx="16" fill="#ffffff"/>
+  <rect x="0.5" y="0.5" width="899" height="479" rx="16" fill="none" stroke="#d0d7de"/>
+
+  <text x="30" y="40" font-size="18" font-weight="700" fill="#1f2328">两条路径：先读 ro.adb.secure，再决定走哪条</text>
+
+  <!-- top node -->
+  <rect x="330" y="60" width="240" height="42" rx="10" fill="#1f2328"/>
+  <text x="450" y="86" font-size="13" font-weight="600" fill="#ffffff" text-anchor="middle">getprop ro.adb.secure</text>
+
+  <!-- split lines -->
+  <path d="M450 102 L450 120 L250 120 L250 132" fill="none" stroke="#57606a" stroke-width="2"/>
+  <path d="M245 132 L250 142 L255 132 Z" fill="#57606a"/>
+  <path d="M450 102 L450 120 L650 120 L650 132" fill="none" stroke="#57606a" stroke-width="2"/>
+  <path d="M645 132 L650 142 L655 132 Z" fill="#57606a"/>
+
+  <!-- left column -->
+  <text x="60" y="166" font-size="14" font-weight="700" fill="#bc4c00">= 1 · NEW Z6X</text>
+  <rect x="40" y="180" width="400" height="40" rx="8" fill="#fff8f0" stroke="#bc4c00"/>
+  <text x="60" y="205" font-size="12" fill="#1f2328">① setprop × 3</text>
+  <rect x="40" y="230" width="400" height="40" rx="8" fill="#fff8f0" stroke="#bc4c00"/>
+  <text x="60" y="255" font-size="12" fill="#1f2328">② adb connect → <tspan fill="#bc4c00" font-weight="600">unauthorized</tspan></text>
+  <rect x="40" y="280" width="400" height="40" rx="8" fill="#fff8f0" stroke="#bc4c00"/>
+  <text x="60" y="305" font-size="12" fill="#1f2328">③ setprop ctl.restart zygote</text>
+  <rect x="40" y="330" width="400" height="40" rx="8" fill="#fff8f0" stroke="#bc4c00"/>
+  <text x="60" y="355" font-size="12" fill="#1f2328">④ 重开 SSH，重拉 adbd</text>
+  <rect x="40" y="380" width="400" height="40" rx="8" fill="#fff8f0" stroke="#bc4c00"/>
+  <text x="60" y="405" font-size="12" fill="#1f2328">⑤ 轮询 → <tspan fill="#1a7f37" font-weight="600">device</tspan>（约 99 秒）</text>
+
+  <!-- right column -->
+  <text x="520" y="166" font-size="14" font-weight="700" fill="#1a7f37">= 0 · Z6X 第五代高亮版</text>
+  <rect x="460" y="180" width="400" height="40" rx="8" fill="#f0fff4" stroke="#1a7f37"/>
+  <text x="480" y="205" font-size="12" fill="#1f2328">① setprop × 3</text>
+  <rect x="460" y="230" width="400" height="40" rx="8" fill="#f0fff4" stroke="#1a7f37"/>
+  <text x="480" y="255" font-size="12" fill="#1f2328">② adb connect → <tspan fill="#1a7f37" font-weight="600">device</tspan></text>
+  <rect x="460" y="280" width="400" height="40" rx="8" fill="#f0fff4" stroke="#1a7f37"/>
+  <text x="480" y="305" font-size="12" fill="#1f2328">③ 完成（约 12 秒恢复）</text>
+
+  <text x="30" y="452" font-size="11" fill="#57606a">同一套 setprop，只差授权环节：=1 要重启框架，=0 直接连上。</text>
+</svg>

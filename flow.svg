@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="340" viewBox="0 0 960 340" font-family="-apple-system,BlinkMacSystemFont,'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Segoe UI',Helvetica,Arial,sans-serif" role="img" aria-label="开启网络 ADB 最短路径">
+  <rect width="960" height="340" rx="16" fill="#ffffff"/>
+  <rect x="0.5" y="0.5" width="959" height="339" rx="16" fill="none" stroke="#d0d7de"/>
+
+  <text x="30" y="46" font-size="20" font-weight="700" fill="#1f2328">最短路径：开启网络 ADB</text>
+  <text x="30" y="68" font-size="12" fill="#57606a">不刷机 · 不 root · 全程可逆</text>
+
+  <!-- Step 1 -->
+  <rect x="30" y="92" width="200" height="104" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+  <circle cx="54" cy="118" r="13" fill="#1f2328"/>
+  <text x="54" y="123" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">1</text>
+  <text x="76" y="123" font-size="12.5" font-weight="600" fill="#1f2328">安装 SimpleSSHD</text>
+  <text x="48" y="150" font-size="10.5" fill="#57606a">F-Droid · org.galexander.sshd</text>
+  <text x="48" y="168" font-size="10.5" fill="#57606a">监听端口 2222</text>
+
+  <!-- arrow 1→2 -->
+  <line x1="232" y1="144" x2="258" y2="144" stroke="#57606a" stroke-width="2"/>
+  <path d="M258 139 L266 144 L258 149 Z" fill="#57606a"/>
+
+  <!-- Step 2 -->
+  <rect x="266" y="92" width="200" height="104" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+  <circle cx="290" cy="118" r="13" fill="#1f2328"/>
+  <text x="290" y="123" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">2</text>
+  <text x="312" y="123" font-size="12.5" font-weight="600" fill="#1f2328">两段式 SSH 登录</text>
+  <text x="284" y="150" font-size="10.5" fill="#57606a">密码每次连接才生成</text>
+  <text x="284" y="168" font-size="10.5" fill="#57606a">先连接，再抄密码</text>
+
+  <!-- arrow 2→3 -->
+  <line x1="468" y1="144" x2="494" y2="144" stroke="#57606a" stroke-width="2"/>
+  <path d="M494 139 L502 144 L494 149 Z" fill="#57606a"/>
+
+  <!-- Step 3 -->
+  <rect x="502" y="92" width="200" height="104" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+  <circle cx="526" cy="118" r="13" fill="#1f2328"/>
+  <text x="526" y="123" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">3</text>
+  <text x="548" y="123" font-size="12.5" font-weight="600" fill="#1f2328">setprop × 3</text>
+  <text x="520" y="150" font-size="10.5" fill="#57606a">persist.sys.usb.config adb</text>
+  <text x="520" y="168" font-size="10.5" fill="#57606a">sys.usb.config adb + adbd</text>
+
+  <!-- arrow 3→4 -->
+  <line x1="704" y1="144" x2="730" y2="144" stroke="#57606a" stroke-width="2"/>
+  <path d="M730 139 L738 144 L730 149 Z" fill="#57606a"/>
+
+  <!-- Step 4 -->
+  <rect x="738" y="92" width="192" height="104" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+  <circle cx="762" cy="118" r="13" fill="#1f2328"/>
+  <text x="762" y="123" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">4</text>
+  <text x="784" y="123" font-size="12.5" font-weight="600" fill="#1f2328">adb connect :5555</text>
+  <text x="756" y="150" font-size="10.5" fill="#57606a">adb devices</text>
+  <text x="756" y="168" font-size="10.5" fill="#57606a">device 还是 unauthorized？</text>
+
+  <!-- branch: unauthorized -->
+  <polyline points="800,196 800,214 230,214 230,240" fill="none" stroke="#bc4c00" stroke-width="2" stroke-dasharray="5 4"/>
+  <path d="M225 236 L230 246 L235 236 Z" fill="#bc4c00"/>
+  <rect x="30" y="244" width="400" height="76" rx="10" fill="#fff8f0" stroke="#bc4c00"/>
+  <text x="50" y="270" font-size="12.5" font-weight="700" fill="#bc4c00">unauthorized —— 仅 ro.adb.secure=1 时</text>
+  <text x="50" y="292" font-size="10.5" fill="#57606a">setprop ctl.restart zygote → 重开 SimpleSSHD</text>
+  <text x="50" y="309" font-size="10.5" fill="#57606a">→ 重拉 adbd → 轮询到 device（NEW Z6X 约 99 秒）</text>
+
+  <!-- branch: device -->
+  <polyline points="868,196 868,214 760,214 760,240" fill="none" stroke="#1a7f37" stroke-width="2"/>
+  <path d="M755 236 L760 246 L765 236 Z" fill="#1a7f37"/>
+  <rect x="530" y="244" width="400" height="76" rx="10" fill="#f0fff4" stroke="#1a7f37"/>
+  <text x="550" y="270" font-size="12.5" font-weight="700" fill="#1a7f37">device —— ro.adb.secure=0 直接到这</text>
+  <text x="550" y="292" font-size="10.5" fill="#57606a">adb shell id</text>
+  <text x="550" y="309" font-size="10.5" fill="#57606a">→ uid=2000(shell) · context=u:r:shell:s0</text>
+</svg>

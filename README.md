@@ -1,12 +1,14 @@
-> 亲爱的读者, 不要浪费你宝贵的摸鱼的时间, 让你的 Agent 来读这篇文章然后引导你操作. 
+> 亲爱的读者, 不要浪费你宝贵的摸鱼的时间, 让你的 Agent 来读这篇文章然后引导你操作.
 
-# 极米 NEW Z6X（第四代 / XH30L）开启网络 ADB
+# 极米投影仪开启网络 ADB：NEW Z6X 与 Z6X 第五代高亮版
 
-> **2026-11-29 实测可用 · 截止本文发布为最新方案**
-> 适配固件 `v12.15.214`（2026 年 11 月最新 OTA）· 不刷机 · 不 root · 不删应用
+![最短路径：安装 SimpleSSHD → 两段式登录 → setprop → adb connect](flow.svg)
 
-> **完整排查过程与踩坑细节见博客：** <https://szhshp.org/post/xgimi-new-z6x-adb>
+> **2026-11-29 实测可用 · 覆盖两台机型**
+> NEW Z6X（`v12.15.214` / Android 8）· Z6X 第五代高亮版（`v1.0.12` / Android 13）
+> 不刷机 · 不 root · 不删应用
 
+> **完整排查过程与踩坑细节见博客：** <https://szhshp.org/post/xgimi-z6x-projector-adb>
 
 ## 为什么值得开 ADB
 
@@ -18,72 +20,40 @@
 
 ## 适用机型
 
-| 项目 | 值 |
-|---|---|
-| 型号 | **NEW Z6X 第四代** |
-| 硬件代号 | **XH30L** |
-| 工厂型号 / board | N111 / ironman |
-| 系统版本 | **v12.15.214**（2026-11 升级，本文实测版本） |
-| Android | 8.0.0 / API 26 |
-| SELinux | Permissive（固件原生状态，未修改） |
-| `ro.adb.secure` | 1（因此需要重启一次框架完成密钥授权） |
-| 结果 | `adb shell` → `uid=2000(shell)` |
+| 项目 | NEW Z6X 第四代 | Z6X 第五代高亮版 |
+|---|---|---|
+| 机型代号 | **XH30L**（m7221 / N111 / ironman） | **WK03C**（build 代号 goat_elegant / Product_falcon，`ro.hardware` = mt9660） |
+| 固件 | **v12.15.214**（2026-11 OTA） | **v1.0.12**（`TP1A.220624.021.A1`） |
+| Android | 8.0.0 / API 26 | 13 / API 33 |
+| 系统指纹 | `Xgimi/ironman/ironman:8.0.0/OPR5.170623.014/v12.15.214:user/dev-keys` | `XGIMI/Product_falcon/goat_elegant:13/TP1A.220624.021.A1/v1.0.12:user/dev-keys` |
+| SELinux | Permissive（固件原生，未修改） | Permissive |
+| `ro.adb.secure` | **1**（需重启一次框架授权） | **0**（无授权环节） |
+| `service.adb.tcp.port` | 未设（后续设为 5555） | 原生 5555 |
+| 结果 | `adb shell` → `uid=2000(shell)` | 同 |
 
-系统指纹：
+> **版本对不上就别照做。** 两台系统差了一整个大版本（Android 8 vs 13），芯片从 m7221 换到 mt9660，预装包也不一样。先 `getprop ro.build.fingerprint` 对号入座。
 
-```text
-Xgimi/ironman/ironman:8.0.0/OPR5.170623.014/v12.15.214:user/dev-keys
-```
+## 两台差在哪
 
-> 版本对不上就别照做。旧工具都锁在 `v12.15.180`，而 214 是 2026 年 11 月推送的最新固件 —— 本文针对的就是它。
+| 环节 | NEW Z6X | Z6X 第五代高亮版 |
+|---|---|---|
+| `setprop` 初始值 | `persist.sys.usb.config` = `none` | 同项 = `mtp` |
+| 拉起 adbd | `setprop ctl.start adbd` → `running` | 同 |
+| `adb connect` 首连 | `unauthorized`，要重启框架 | **`device`，一步到位** |
+| 框架重启 | 必须，且会带走 SSH 和 adbd | 不需要 |
+| 重启后自恢复 | 约 28 秒 | **约 12 秒** |
 
-## 为什么需要这篇
-
-- 系统里没有开发者选项，工厂菜单也没有 ADB 开关
-- 现成的「Z6X ADB 助手」APK 把固件指纹写死为 `v12.15.180`，214 直接拒绝写入
-- 本地终端受权限与环境限制，不适合执行长命令
-
-## 走过的弯路（都没成）
-
-**① 现成的「Z6X ADB 助手」APK**
-
-思路正确（改 `persist.sys.usb.config` + 拉起 adbd），但源码把指纹写死成 v12.15.180：
-
-```java
-private static final String VERIFIED_FINGERPRINT =
-  "Xgimi/ironman/ironman:8.0.0/OPR5.170623.014/v12.15.180:user/dev-keys";
-```
-
-214 上写操作一律拒绝：`仅允许本次已核实的 ironman / v12.15.180 / 完整 fingerprint 固件`。
-
-**② App Manager 终端执行脚本**
-
-```text
-sh: /sdcard/b.sh: Permission denied
-```
-
-应用 UID `10026` 不在 `1015(sdcard_rw)` 组，`/sdcard` 整体不可读；脚本属主是 root，改权限也改不动。GMUI 4.x 又把存储权限入口藏得很深，翻不到。
-
-**③ 用 `am start` 打开设置页授权限**
-
-```text
-SecurityException: Permission Denial: starting Intent ... not exported from uid 10026
-Permission Denial: startActivity asks to run as user -2 ... INTERACT_ACROSS_USERS_FULL
-```
-
-应用身份既越不过 Settings 的导出检查，也改不了 `am` 默认的 `user -2`。
-
-**④ SSHelper 做 SSH 通道**
-
-剪贴板服务 `8081` 起来了，日志 `8080` 被别的应用占着，但 **SSH 的 `2222` 始终是关的**——服务端在跑，dropbear 没起来。点「启用文件写入授权」还会直接退出。
-
-> 结论：这些路都依赖"应用自身能读文件 / 能开系统页面 / 能起守护进程"的假设，而这台机器三条全否。最后可行的只有 **把命令送到设备上执行**（远程 SSH），再让它去改属性。
+![两条路径：按 ro.adb.secure 分叉](two-paths.svg)
 
 ## 最短路径
+
+### 通用步骤
 
 **① 装 SimpleSSHD**（F-Droid `org.galexander.sshd`），打开后监听 `2222`
 
 **② 两段式登录**：先挂起 SSH 连接，屏幕会打印一次性密码（每次连接生成），抄下来喂进去
+
+![两段式登录时序：先连、后抄、再喂](two-stage-login.svg)
 
 **③ 执行三条**
 
@@ -94,23 +64,21 @@ setprop ctl.start adbd
 getprop init.svc.adbd        # running
 ```
 
-**④ 电脑连接；若 unauthorized，回 SSH 重启一次框架**
-
-电脑上：
+**④ 电脑连接**
 
 ```bash
 adb connect <投影仪IP>:5555
 ```
 
-若显示 `unauthorized`，回到投影仪的 SSH 会话里执行（不是在电脑上）：
+### NEW Z6X（`ro.adb.secure=1`）：还要重启一次框架
+
+首连是 `unauthorized`，回投影仪的 SSH 会话里执行：
 
 ```sh
 setprop ctl.restart zygote
 ```
 
-**⑤ 框架重启会带走 SSH 和 adbd，重新拉起**
-
-重开 SimpleSSHD → 重新登录 → 再执行：
+框架重启会把 SSH 和 adbd 一起带走。重开 SimpleSSHD → 重新登录 → 再跑一遍：
 
 ```sh
 setprop persist.sys.usb.config adb
@@ -118,57 +86,113 @@ setprop sys.usb.config adb
 setprop ctl.start adbd
 ```
 
-然后轮询 `adb connect`，本次实测约 **28 秒** 后变 `device`：
+然后轮询，实测约 **99 秒** 变 `device`：
 
 ```bash
 adb devices -l
 adb -s <投影仪IP>:5555 shell id   # uid=2000(shell)
 ```
 
-## 四个必读坑
+### Z6X 第五代高亮版（`ro.adb.secure=0`）：到此为止
+
+`setprop ctl.start adbd` 之后直接连就是 `device`，**不需要 `ctl.restart zygote`**，也没有"重启把 SSH 和 adbd 一起带走"的麻烦：
+
+```bash
+adb devices -l
+adb -s <投影仪IP>:5555 shell id   # uid=2000(shell)
+```
+
+## 必读坑
 
 1. **一次性密码是"连接时生成"**，先连后抄，一个会话只能用一次
 2. **`init.svc.adbd=running` 不代表电脑能用**，唯一判据是 `adb devices` 显示 `device`
-3. **`ctl.restart zygote` 会杀掉前台 app 和 adbd**，重启后必须重新拉起两边
-4. **app 身份能 `setprop` 是因为 SELinux 是 Permissive**，别的机型别照抄
+3. **`ro.adb.secure=1` 才需要重启框架**；`=0` 的机型别加戏，直接连
+4. **`ctl.restart zygote` 会杀掉前台 app 和 adbd**，重启后必须重新拉起两边
+5. **app 身份能 `setprop` 是因为 SELinux 是 Permissive**，两台都是；但 `getenforce` 读到才算数，别的机型别照抄
+6. **别在投影仪屏幕上敲长命令**，远程 SSH 比本地终端可靠
 
 ## 重启后还有效吗
 
-有效。`persist.*` 属性与 `adb_keys` 都跨重启保留。实测重启后约 28 秒自动恢复 `device`，无需重新授权。
+![重启后为什么还能连：持久属性 vs 运行时](reboot-persistence.svg)
 
-常用回滚：
+有效。`persist.*` 属性与 `adb_keys` 都跨重启保留。NEW Z6X 实测约 28 秒、Z6X 第五代高亮版约 12 秒自动恢复 `device`，都无需重新授权。
+
+常用回滚（按各机初始值还原）：
 
 ```bash
+# NEW Z6X：初始 USB 配置是 none
 adb -s <投影仪IP>:5555 shell setprop service.adb.tcp.port -1
 adb -s <投影仪IP>:5555 shell setprop persist.sys.usb.config none
 adb -s <投影仪IP>:5555 shell setprop sys.usb.config none
+
+# Z6X 第五代高亮版：初始 USB 配置是 mtp
+adb -s <投影仪IP>:5555 shell setprop service.adb.tcp.port -1
+adb -s <投影仪IP>:5555 shell setprop persist.sys.usb.config mtp
+adb -s <投影仪IP>:5555 shell setprop sys.usb.config mtp
 ```
 
 ## 开完 ADB 可以做什么
 
-✅ = 本文已在本机实测且未发现问题；⬜ = 命令通用，但未在本机验证。
+✅ = 已在对应机型的本机实测且未发现问题；⬜ = 命令通用，但未在该机型验证。
 
-| 能力 | 状态 | 备注 |
-|---|---|---|
-| 获取 shell（`uid=2000(shell)`） | ✅ | 本文全部操作的前提 |
-| 关闭系统 OTA | ✅ | `com.xgimi.upgrade`，并 `pm clear` 清掉已下载的更新 |
-| 禁用广告服务 | ✅ | `com.xgimi.adservice` |
-| 批量精简预装 app | ✅ | 已禁 11 个：百度 OASES、京东 SDK、数据上报、夸克、银河奇异果、豆瓣 FM、K歌 SDK、橙子视频、未来电视等 |
-| 卸载第三方辅助 app | ✅ | SSHelper / App Manager / Termux（SimpleSSHD 保留） |
-| 重启后 ADB 自恢复 | ✅ | 实测约 28 秒自动回到 `device`，无需重新授权 |
-| 安装 / 卸载 APK | ⬜ | `adb install` / `adb uninstall`，风险低 |
-| 截图 / 录屏 | ⬜ | `screencap` / `screenrecord` |
-| 命令模拟遥控器 | ⬜ | `input keyevent` / `input text` |
-| 文件传输 | ⬜ | `adb push` / `adb pull` |
-| 抓日志排障 | ⬜ | `logcat -d` / `dumpsys` |
-| 替换桌面 / 调整 DPI | ⬜ | 风险中等，需逐个验证与语音键、默认桌面的兼容性 |
+| 能力 | NEW Z6X | Z6X 第五代高亮版 | 备注 |
+|---|---|---|---|
+| 获取 shell（`uid=2000(shell)`） | ✅ | ✅ | 全部操作的前提 |
+| 关闭系统 OTA | ✅ | ✅ | `com.xgimi.upgrade` |
+| 禁用广告服务 | ✅ | ✅ | `com.xgimi.adservice` |
+| 批量精简预装 app | ✅（11 个） | ✅（7 个） | 清单见下 |
+| 卸载第三方辅助 app | ✅ | ⬜ | SSHelper / App Manager / Termux |
+| 重启后 ADB 自恢复 | ✅（~28s） | ✅（~12s） | 无需重新授权 |
+| 安装 / 卸载 APK | ⬜ | ⬜ | `adb install` / `adb uninstall` |
+| 截图 / 录屏 | ⬜ | ⬜ | `screencap` / `screenrecord` |
+| 命令模拟遥控器 | ⬜ | ⬜ | `input keyevent` / `input text` |
+| 文件传输 | ⬜ | ⬜ | `adb push` / `adb pull` |
+| 抓日志排障 | ⬜ | ⬜ | `logcat -d` / `dumpsys` |
+| 替换桌面 / 调整 DPI | ⬜ | ⬜ | 风险中等，需逐个验证 |
+
+### 已禁用预装
+
+**NEW Z6X（11 个）**
+
+```text
+com.xgimi.upgrade        OTA 系统升级
+com.xgimi.adservice      广告服务
+com.xgimi.datareporter   数据上报
+com.baidu.oases          百度广告/统计 SDK
+com.jd.smart.tv.sdk      京东智能 TV SDK
+com.quark.yun.tv         夸克
+com.gitvjimi.video       银河奇异果
+com.xgimi.doubanfm       豆瓣 FM
+com.xgimi.karaokesdk     K 歌 SDK
+tv.fun.orangemovie_jimi  橙子视频
+com.newtv.cboxtv         未来电视
+```
+
+**Z6X 第五代高亮版（7 个）** —— 新固件没有百度/京东/夸克这些三方 SDK，主要是极米自家服务
+
+```text
+com.xgimi.adservice      广告服务
+com.xgimi.datareporter   数据上报
+com.xgimi.bugreportsender bug 上报
+com.xgimi.karaokesdk     卡拉 OK SDK
+com.xgimi.payview        支付 SDK
+com.xgimi.doubanfm       豆瓣 FM
+com.xgimi.upgrade        OTA 系统升级
+```
+
+回滚统一：`adb shell pm enable <package>`
+
+**没有动的**：桌面（`com.xgimi.home`）、`systemui`、投屏、自动梯形、对焦、音效、关机、常驻服务、输入法、设置，以及 NEW Z6X 上的腾讯会议、芒果 license、搜狗输入法、B 站、腾讯视频。判断标准：**不确定是不是系统依赖的，一律不动**；禁完划一遍首页再重启确认。
 
 ## 安全边界
 
-该固件会自动放行有效公钥，没有 RSA 确认弹窗。**只能在可信局域网使用，绝不做公网端口映射。**
+- **两台都只能在可信局域网使用，绝不做公网端口映射。**
+- NEW Z6X 会自动放行有效公钥，没有 RSA 确认弹窗。
+- Z6X 第五代高亮版更彻底：`ro.adb.secure=0`，局域网内任何能连上 `5555` 的主机都能直接拿到 shell，连公钥都不校验。
+- SimpleSSHD 平时不用开着，保留它是留一条"ADB 失效时重新拉 adbd"的备用通道。
 
 ---
 
-完整排查过程见博客：<https://szhshp.org/post/xgimi-new-z6x-adb>
+完整排查过程见博客：<https://szhshp.org/post/xgimi-z6x-projector-adb>
 
-那边记录了本文省略的细节：每种失败方案背后的判断依据、`ctl.restart zygote` 的连带损失、逐个验证的预装精简清单、验证阶段的原始输出，以及一份可复用的 10 步 checklist。
+那边记录了本文省略的细节：每种失败方案背后的判断依据、`ctl.restart zygote` 的连带损失、两台各自的预装精简清单、验证阶段的原始输出，以及一份可复用的 checklist。

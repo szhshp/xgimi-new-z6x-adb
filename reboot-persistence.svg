@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="780" height="400" viewBox="0 0 780 400" font-family="-apple-system,BlinkMacSystemFont,'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Segoe UI',Helvetica,Arial,sans-serif" role="img" aria-label="重启后为什么还能连：持久属性">
+  <rect width="780" height="400" rx="16" fill="#ffffff"/>
+  <rect x="0.5" y="0.5" width="779" height="399" rx="16" fill="none" stroke="#d0d7de"/>
+
+  <text x="30" y="40" font-size="18" font-weight="700" fill="#1f2328">重启后为什么还能连：持久属性 vs 运行时</text>
+
+  <!-- left: persistent -->
+  <rect x="30" y="66" width="330" height="200" rx="10" fill="#f0fff4" stroke="#1a7f37"/>
+  <text x="52" y="94" font-size="13" font-weight="700" fill="#1a7f37">持久 · 跨重启保留</text>
+  <text x="52" y="128" font-size="12" fill="#1f2328">persist.sys.usb.config = adb</text>
+  <text x="52" y="158" font-size="12" fill="#1f2328">persist.adb.tcp.port = 5555</text>
+  <text x="52" y="188" font-size="12" fill="#1f2328">/data/misc/adb/adb_keys</text>
+  <text x="52" y="218" font-size="11" fill="#57606a">写在 /data，断电也不丢</text>
+
+  <!-- arrow -->
+  <line x1="366" y1="166" x2="408" y2="166" stroke="#0969da" stroke-width="2"/>
+  <path d="M408 161 L418 166 L408 171 Z" fill="#0969da"/>
+  <text x="392" y="152" font-size="10" fill="#0969da" text-anchor="middle">开机</text>
+
+  <!-- right: runtime -->
+  <rect x="420" y="66" width="330" height="200" rx="10" fill="#f6f8fa" stroke="#57606a"/>
+  <text x="442" y="94" font-size="13" font-weight="700" fill="#57606a">运行时 · 每次开机重建</text>
+  <text x="442" y="128" font-size="12" fill="#1f2328">sys.usb.config</text>
+  <text x="442" y="144" font-size="10.5" fill="#57606a">由 persist 值写回</text>
+  <text x="442" y="176" font-size="12" fill="#1f2328">init.svc.adbd</text>
+  <text x="442" y="192" font-size="10.5" fill="#57606a">开机时重新拉起</text>
+
+  <!-- bottom -->
+  <rect x="30" y="296" width="720" height="64" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="52" y="322" font-size="12" fill="#1f2328">重启后：persist 值自动写回 → adbd 重新启动 → 电脑直接 <tspan font-weight="600">adb connect</tspan></text>
+  <text x="52" y="344" font-size="11" fill="#57606a">NEW Z6X 约 28 秒 · Z6X 第五代高亮版约 12 秒，均无需重新授权</text>
+</svg>
