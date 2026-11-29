@@ -2,7 +2,7 @@
 
 # 极米投影仪开启网络 ADB：NEW Z6X 与 Z6X 第五代高亮版
 
-![最短路径：安装 SimpleSSHD → 两段式登录 → setprop → adb connect](flow.svg)
+![最短路径：安装 SimpleSSHD → 两段式登录 → setprop → adb connect](assets/flow.svg)
 
 > **2026-11-29 实测可用 · 覆盖两台机型**
 > NEW Z6X（`v12.15.214` / Android 8）· Z6X 第五代高亮版（`v1.0.12` / Android 13）
@@ -43,7 +43,7 @@
 | 框架重启 | 必须，且会带走 SSH 和 adbd | 不需要 |
 | 重启后自恢复 | 约 28 秒 | **约 12 秒** |
 
-![两条路径：按 ro.adb.secure 分叉](two-paths.svg)
+![两条路径：按 ro.adb.secure 分叉](assets/two-paths.svg)
 
 ## 最短路径
 
@@ -53,7 +53,7 @@
 
 **② 两段式登录**：先挂起 SSH 连接，屏幕会打印一次性密码（每次连接生成），抄下来喂进去
 
-![两段式登录时序：先连、后抄、再喂](two-stage-login.svg)
+![两段式登录时序：先连、后抄、再喂](assets/two-stage-login.svg)
 
 **③ 执行三条**
 
@@ -113,7 +113,7 @@ adb -s <投影仪IP>:5555 shell id   # uid=2000(shell)
 
 ## 重启后还有效吗
 
-![重启后为什么还能连：持久属性 vs 运行时](reboot-persistence.svg)
+![重启后为什么还能连：持久属性 vs 运行时](assets/reboot-persistence.svg)
 
 有效。`persist.*` 属性与 `adb_keys` 都跨重启保留。NEW Z6X 实测约 28 秒、Z6X 第五代高亮版约 12 秒自动恢复 `device`，都无需重新授权。
 
